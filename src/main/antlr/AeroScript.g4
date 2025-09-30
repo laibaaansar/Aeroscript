@@ -36,7 +36,45 @@ NUMBER: [0-9]+('.'[0-9]+)?;
 // Entry point
 program : (execution)+ ;
 
- execution : 'implement' ;
+
+execution: (ARROW)? ID  LCURL statement* RCURL (ARROW ID)? ;
+ARROW : '->';
+
+
+statement
+    : action
+    ;
+
+action
+    : acDock
+    | acMove
+    | acTurn
+    | acAscend
+    | acDescend
+    ;
+
+acDock
+    : 'return' 'to' 'base'
+    ;
+
+acMove
+    : 'move' ('to' 'point' point | 'by' NUMBER) ('for' expression 'seconds' | 'at' 'speed' expression)?
+    ;
+
+acTurn
+    : 'turn' ('right' | 'left')? 'by' expression ('for' expression 'seconds' | 'at' 'speed' expression)?
+    ;
+    
+
+
+acAscend
+    : 'ascend' 'by' expression ('for' expression 'seconds' | 'at' 'speed' expression)?
+    ;
+
+acDescend
+    : 'descend' 'by' expression ('for' expression 'seconds' | 'at' 'speed' expression)?
+    | 'descend' 'to' 'ground'
+    ;
 
 
 expression : NEG expression #NegExp
@@ -51,3 +89,5 @@ expression : NEG expression #NegExp
 
 point : LPAREN left = expression COMMA right = expression RPAREN ;
 range : LSQUARE left = expression COMMA right = expression RSQUARE ;
+
+
