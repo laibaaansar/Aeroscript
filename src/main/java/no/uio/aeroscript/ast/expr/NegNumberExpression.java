@@ -10,6 +10,7 @@ public class NegNumberExpression extends Expression {
         System.out.print("NegNumberNode(");
         val.print();
         System.out.print(")\n");
+    
     }
 
     @Override
