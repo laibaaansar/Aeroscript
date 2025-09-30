@@ -10,7 +10,7 @@ public class NegNumberExpression extends Expression {
         System.out.print("NegNumberNode(");
         val.print();
         System.out.print(")\n");
-        System.out.println("Jeg er koblet til github");
+    
     }
 
     @Override
