@@ -71,63 +71,63 @@ public class Interpreter extends AeroScriptBaseVisitor<Object> {
     }
     
    @Override
-public Action visitAction(AeroScriptParser.ActionContext ctx) {
-    Expression seconds = null;
-    Expression speed = null;
+    public Action visitAction(AeroScriptParser.ActionContext ctx) {
+        Expression seconds = null;
+        Expression speed = null;
 
-   if (ctx.suffix() != null) {
-    String text = ctx.suffix().getText();
+    if (ctx.suffix() != null) {
+        String text = ctx.suffix().getText();
 
-    if (text.contains("seconds"))
-        seconds = visitExpression(ctx.suffix().expression());
-    else if (text.contains("speed"))
-        speed = visitExpression(ctx.suffix().expression());
-}
-
-    
-
-     if (ctx.acAscend() != null) {
-        Expression expr = visitExpression(ctx.acAscend().expression(0));
-        return new acAscend(expr, seconds, speed);
+        if (text.contains("seconds"))
+            seconds = visitExpression(ctx.suffix().expression());
+        else if (text.contains("speed"))
+            speed = visitExpression(ctx.suffix().expression());
     }
 
-    if (ctx.acDescend() != null) {
-        if (ctx.acDescend().getText().contains("ground"))
-            return new acDescend(seconds, speed); // to ground-variant
-        Expression expr = visitExpression(ctx.acDescend().expression(0));
-        return new acDescend(expr, seconds, speed);
+        
+
+        if (ctx.acAscend() != null) {
+            Expression expr = visitExpression(ctx.acAscend().expression(0));
+            return new acAscend(expr, seconds, speed);
+        }
+
+        if (ctx.acDescend() != null) {
+            if (ctx.acDescend().getText().contains("ground"))
+                return new acDescend(seconds, speed); // to ground-variant
+            Expression expr = visitExpression(ctx.acDescend().expression(0));
+            return new acDescend(expr, seconds, speed);
+        }
+
+        if (ctx.acMove() != null) {
+            Expression expr = null;
+            if (ctx.acMove().NUMBER() != null)
+                expr = new NumberExpression(Float.parseFloat(ctx.acMove().NUMBER().getText()));
+            else
+                expr = (Expression) visit(ctx.acMove().point());
+            return new acMove(expr, seconds, speed);
+        }
+
+        if (ctx.acTurn() != null) {
+        AeroScriptParser.AcTurnContext tctx = ctx.acTurn();
+        //Bestem retning
+        acTurn.Direction dir = acTurn.Direction.NONE;
+        if (tctx.getText().contains("left"))
+            dir = acTurn.Direction.LEFT;
+        else if (tctx.getText().contains("right"))
+            dir = acTurn.Direction.RIGHT;
+
+        //Hent uttrykket etter "by"
+        Expression angle = visitExpression(tctx.expression(0));
+
+        //Opprett objektet med alle fire argumenter
+        return new acTurn(dir, angle, seconds, speed);
     }
 
-    if (ctx.acMove() != null) {
-        Expression expr = null;
-        if (ctx.acMove().NUMBER() != null)
-            expr = new NumberExpression(Float.parseFloat(ctx.acMove().NUMBER().getText()));
-        else
-            expr = (Expression) visit(ctx.acMove().point());
-        return new acMove(expr, seconds, speed);
+        if (ctx.acDock() != null)
+            return new acDock(seconds, speed);
+
+        throw new RuntimeException("Unknown action: " + ctx.getText());
     }
-
-    if (ctx.acTurn() != null) {
-    AeroScriptParser.AcTurnContext tctx = ctx.acTurn();
-    //Bestem retning
-    acTurn.Direction dir = acTurn.Direction.NONE;
-    if (tctx.getText().contains("left"))
-        dir = acTurn.Direction.LEFT;
-    else if (tctx.getText().contains("right"))
-        dir = acTurn.Direction.RIGHT;
-
-    //Hent uttrykket etter "by"
-    Expression angle = visitExpression(tctx.expression(0));
-
-    //Opprett objektet med alle fire argumenter
-    return new acTurn(dir, angle, seconds, speed);
-}
-
-    if (ctx.acDock() != null)
-        return new acDock(seconds, speed);
-
-    throw new RuntimeException("Unknown action: " + ctx.getText());
-}
 
 
 
