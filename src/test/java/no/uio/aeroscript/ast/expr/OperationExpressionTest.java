@@ -11,19 +11,19 @@ class OperationExpressionTest {
 
     @Test
     void evaluateSum() {
-        Expression node = new OperationExpression("PLUS", left, right);
+        Expression node = new OperationExpression("SUM", left, right);
         assertEquals(5.0f, node.evaluate());
     }
 
     @Test
     void evaluateSub() {
-        Expression node = new OperationExpression("MINUS", left, right);
+        Expression node = new OperationExpression("SUB", left, right);
         assertEquals(-1.0f, node.evaluate());
     }
 
     @Test
     void evaluateMul() {
-        Expression node = new OperationExpression("TIMES", left, right);
+        Expression node = new OperationExpression("MUL", left, right);
         assertEquals(6.0f, node.evaluate());
     }
 
