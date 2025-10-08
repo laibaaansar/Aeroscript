@@ -6,11 +6,14 @@ public class Execution {
     private final String Id;          // første id etter →
     private final List<Statement> body;     // statements inne i { }
     private final String targetId;          // valgfritt id etter siste →
+    private final boolean isStart;        // true hvis modusen har ledende "->"
     
-    public Execution(String sourceId, List<Statement> body, String targetId) {
+    public Execution(String sourceId, List<Statement> body, String targetId, boolean isStart) {
         this.Id = sourceId;
         this.body = body;
         this.targetId = targetId; // kan være null hvis ingen target
+        this.isStart = isStart;
+
     }
 
 
@@ -23,13 +26,17 @@ public class Execution {
 
 
     public String getId() {
-        return Id;
-    }
+        return Id; }
 
 
     public List<Statement> getBody() {
     return body;
 }
+    public String getTargetId() {
+    return targetId;
+}
+    public boolean isStart() { return isStart; }
+
 
     
 }
