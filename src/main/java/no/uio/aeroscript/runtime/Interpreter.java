@@ -30,6 +30,12 @@ public class Interpreter extends AeroScriptBaseVisitor<Object> {
         heap.put(Memory.DISTANCE, 0f);
         heap.put(Memory.INITIAL_MODE, null);
     }
+    public Interpreter(HashMap<Memory, Object> heap, Stack<Statement> stack) {
+    this.heap = heap;
+    this.stack = stack;
+    this.methodTable = new HashMap<>();
+}
+
 
     @Override
     public ArrayList<Execution> visitProgram(AeroScriptParser.ProgramContext ctx) {
