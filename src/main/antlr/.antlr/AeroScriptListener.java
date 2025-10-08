@@ -1,4 +1,4 @@
-// Generated from /Users/laibaansar/Downloads/precode/src/main/antlr/AeroScript.g4 by ANTLR 4.13.1
+// Generated from /Users/insaaf._./Desktop/oblig2_in2031/src/main/antlr/AeroScript.g4 by ANTLR 4.13.1
 
 package no.uio.aeroscript.antlr;
 
@@ -29,6 +29,76 @@ public interface AeroScriptListener extends ParseTreeListener {
 	 * @param ctx the parse tree
 	 */
 	void exitExecution(AeroScriptParser.ExecutionContext ctx);
+	/**
+	 * Enter a parse tree produced by {@link AeroScriptParser#statement}.
+	 * @param ctx the parse tree
+	 */
+	void enterStatement(AeroScriptParser.StatementContext ctx);
+	/**
+	 * Exit a parse tree produced by {@link AeroScriptParser#statement}.
+	 * @param ctx the parse tree
+	 */
+	void exitStatement(AeroScriptParser.StatementContext ctx);
+	/**
+	 * Enter a parse tree produced by {@link AeroScriptParser#action}.
+	 * @param ctx the parse tree
+	 */
+	void enterAction(AeroScriptParser.ActionContext ctx);
+	/**
+	 * Exit a parse tree produced by {@link AeroScriptParser#action}.
+	 * @param ctx the parse tree
+	 */
+	void exitAction(AeroScriptParser.ActionContext ctx);
+	/**
+	 * Enter a parse tree produced by {@link AeroScriptParser#acDock}.
+	 * @param ctx the parse tree
+	 */
+	void enterAcDock(AeroScriptParser.AcDockContext ctx);
+	/**
+	 * Exit a parse tree produced by {@link AeroScriptParser#acDock}.
+	 * @param ctx the parse tree
+	 */
+	void exitAcDock(AeroScriptParser.AcDockContext ctx);
+	/**
+	 * Enter a parse tree produced by {@link AeroScriptParser#acMove}.
+	 * @param ctx the parse tree
+	 */
+	void enterAcMove(AeroScriptParser.AcMoveContext ctx);
+	/**
+	 * Exit a parse tree produced by {@link AeroScriptParser#acMove}.
+	 * @param ctx the parse tree
+	 */
+	void exitAcMove(AeroScriptParser.AcMoveContext ctx);
+	/**
+	 * Enter a parse tree produced by {@link AeroScriptParser#acTurn}.
+	 * @param ctx the parse tree
+	 */
+	void enterAcTurn(AeroScriptParser.AcTurnContext ctx);
+	/**
+	 * Exit a parse tree produced by {@link AeroScriptParser#acTurn}.
+	 * @param ctx the parse tree
+	 */
+	void exitAcTurn(AeroScriptParser.AcTurnContext ctx);
+	/**
+	 * Enter a parse tree produced by {@link AeroScriptParser#acAscend}.
+	 * @param ctx the parse tree
+	 */
+	void enterAcAscend(AeroScriptParser.AcAscendContext ctx);
+	/**
+	 * Exit a parse tree produced by {@link AeroScriptParser#acAscend}.
+	 * @param ctx the parse tree
+	 */
+	void exitAcAscend(AeroScriptParser.AcAscendContext ctx);
+	/**
+	 * Enter a parse tree produced by {@link AeroScriptParser#acDescend}.
+	 * @param ctx the parse tree
+	 */
+	void enterAcDescend(AeroScriptParser.AcDescendContext ctx);
+	/**
+	 * Exit a parse tree produced by {@link AeroScriptParser#acDescend}.
+	 * @param ctx the parse tree
+	 */
+	void exitAcDescend(AeroScriptParser.AcDescendContext ctx);
 	/**
 	 * Enter a parse tree produced by the {@code PlusExp}
 	 * labeled alternative in {@link AeroScriptParser#expression}.

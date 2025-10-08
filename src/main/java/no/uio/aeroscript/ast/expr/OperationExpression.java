@@ -1,5 +1,8 @@
 package no.uio.aeroscript.ast.expr;
 
+import no.uio.aeroscript.type.Point;
+import no.uio.aeroscript.type.Range;
+
 public class OperationExpression extends Expression {
     private final String operation;
     private final Expression left;
@@ -21,7 +24,7 @@ public class OperationExpression extends Expression {
     }
 
     @Override
-    public Float evaluate() {
+    public Object evaluate() {
         // Implement method to evaluate the various expressions
         Object val1 = left.evaluate();
         Object val2 = right.evaluate();
@@ -32,6 +35,9 @@ public class OperationExpression extends Expression {
                 case "MUL" -> f1 * f2;
                 case "DIV" -> f1 / f2;
                 case "MOD" -> f1 % f2;
+                case "NEG" -> f1 * -1;  
+                case "RANDOM" -> new Range(f1, f2).getRandomNumber(); 
+                case "POINT" -> new Point(f1, f2);                      
                 default -> throw new IllegalArgumentException("Invalid operation: " + operation);
             };
         } else {
