@@ -86,28 +86,36 @@ public class Interpreter extends AeroScriptBaseVisitor<Object> {
 
         
 
-        if (ctx.acAscend() != null) {
+    if (ctx.acAscend() != null) {
             Expression expr = visitExpression(ctx.acAscend().expression(0));
             return new acAscend(expr, seconds, speed);
         }
 
-        if (ctx.acDescend() != null) {
+    if (ctx.acDescend() != null) {
             if (ctx.acDescend().getText().contains("ground"))
                 return new acDescend(seconds, speed); // to ground-variant
             Expression expr = visitExpression(ctx.acDescend().expression(0));
             return new acDescend(expr, seconds, speed);
         }
 
-        if (ctx.acMove() != null) {
-            Expression expr = null;
-            if (ctx.acMove().NUMBER() != null)
-                expr = new NumberExpression(Float.parseFloat(ctx.acMove().NUMBER().getText()));
-            else
-                expr = (Expression) visit(ctx.acMove().point());
-            return new acMove(expr, seconds, speed);
-        }
+    if (ctx.acMove() != null) {
+    AeroScriptParser.AcMoveContext mctx = ctx.acMove();
 
-        if (ctx.acTurn() != null) {
+    if (mctx.getText().contains("point")) {
+        // move to point (x, y)
+        Expression point = (Expression) visit(mctx.point());
+        return new acMove(point, seconds, speed);
+    } else {
+        // move by <number>
+        Expression distance = new NumberExpression(
+            Float.parseFloat(mctx.NUMBER().getText())
+        );
+        return new acMove(distance, seconds, speed, true);
+    }
+}
+
+
+    if (ctx.acTurn() != null) {
         AeroScriptParser.AcTurnContext tctx = ctx.acTurn();
         //Bestem retning
         acTurn.Direction dir = acTurn.Direction.NONE;
@@ -123,11 +131,15 @@ public class Interpreter extends AeroScriptBaseVisitor<Object> {
         return new acTurn(dir, angle, seconds, speed);
     }
 
-        if (ctx.acDock() != null)
+    if (ctx.acDock() != null)
             return new acDock(seconds, speed);
 
         throw new RuntimeException("Unknown action: " + ctx.getText());
     }
+
+    
+
+    
 
 
 
@@ -209,4 +221,77 @@ public class Interpreter extends AeroScriptBaseVisitor<Object> {
         Expression right = visitExpression(ctx.range().right);
         return new RangeExpression(left, right);
     }
+
+
+
+public void executeProgram(List<Execution> executions) {
+    for (Execution e : executions) {
+        execute(e);
+    }
+}
+
+private void execute(Execution execution) {
+    System.out.println("\n▶ Executing block: " + execution.getId());
+    for (Statement stmt : execution.getBody()) {
+        if (stmt instanceof Action action) {
+            executeAction(action);
+        }
+    }
+    System.out.println("◼ Finished block: " + execution.getId());
+}
+
+
+private void executeAction(Action action) {
+
+    // --- ASCEND ---
+    if (action instanceof acAscend a) {
+        float value = ((Number) a.getExpression().evaluate()).floatValue();
+        float altitude = ((Number) heap.get(Memory.ALTITUDE)).floatValue() + value;
+        heap.put(Memory.ALTITUDE, altitude);
+        System.out.printf("↑ Ascended by %.1f → altitude = %.1f m%n", value, altitude);
+    }
+
+    // --- DESCEND ---
+    else if (action instanceof acDescend d) {
+        if (d.getExpression() == null) {
+            heap.put(Memory.ALTITUDE, 0f);
+            System.out.println("↓ Descended to ground (altitude = 0 m)");
+        } else {
+            float value = ((Number) d.getExpression().evaluate()).floatValue();
+            float altitude = Math.max(0f, ((Number) heap.get(Memory.ALTITUDE)).floatValue() - value);
+            heap.put(Memory.ALTITUDE, altitude);
+            System.out.printf("↓ Descended by %.1f → altitude = %.1f m%n", value, altitude);
+        }
+    }
+
+    // --- MOVE ---
+    else if (action instanceof acMove m) {
+        if (m.isToPoint()) {
+            System.out.printf("→ Moving to point %s%n", m.getPoint());
+        } else {
+            float dist = ((Number) m.getDistance().evaluate()).floatValue();
+            float total = ((Number) heap.get(Memory.DISTANCE)).floatValue() + dist;
+            heap.put(Memory.DISTANCE, total);
+            System.out.printf("→ Moved %.1f m (total = %.1f m)%n", dist, total);
+        }
+    }
+
+    // --- TURN ---
+    else if (action instanceof acTurn t) {
+        float angle = ((Number) t.getAngle().evaluate()).floatValue();
+        System.out.printf("↻ Turned %s by %.1f degrees%n",
+                t.getDirection().toString().toLowerCase(), angle);
+    }
+
+    // --- DOCK ---
+    else if (action instanceof acDock) {
+        System.out.println("🏁 Returning to base / docking");
+    }
+
+    // --- Battery consumption (optional)
+    float battery = ((Number) heap.get(Memory.BATTERY)).floatValue();
+    battery = Math.max(0, battery - 1f);
+    heap.put(Memory.BATTERY, battery);
+}
+
 }

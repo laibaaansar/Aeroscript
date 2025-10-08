@@ -50,6 +50,16 @@ public interface AeroScriptListener extends ParseTreeListener {
 	 */
 	void exitAction(AeroScriptParser.ActionContext ctx);
 	/**
+	 * Enter a parse tree produced by {@link AeroScriptParser#suffix}.
+	 * @param ctx the parse tree
+	 */
+	void enterSuffix(AeroScriptParser.SuffixContext ctx);
+	/**
+	 * Exit a parse tree produced by {@link AeroScriptParser#suffix}.
+	 * @param ctx the parse tree
+	 */
+	void exitSuffix(AeroScriptParser.SuffixContext ctx);
+	/**
 	 * Enter a parse tree produced by {@link AeroScriptParser#acDock}.
 	 * @param ctx the parse tree
 	 */

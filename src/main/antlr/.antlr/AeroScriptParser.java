@@ -117,6 +117,14 @@ public class AeroScriptParser extends Parser {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_program; }
+		@Override
+		public void enterRule(ParseTreeListener listener) {
+			if ( listener instanceof AeroScriptListener ) ((AeroScriptListener)listener).enterProgram(this);
+		}
+		@Override
+		public void exitRule(ParseTreeListener listener) {
+			if ( listener instanceof AeroScriptListener ) ((AeroScriptListener)listener).exitProgram(this);
+		}
 	}
 
 	public final ProgramContext program() throws RecognitionException {
@@ -175,6 +183,14 @@ public class AeroScriptParser extends Parser {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_execution; }
+		@Override
+		public void enterRule(ParseTreeListener listener) {
+			if ( listener instanceof AeroScriptListener ) ((AeroScriptListener)listener).enterExecution(this);
+		}
+		@Override
+		public void exitRule(ParseTreeListener listener) {
+			if ( listener instanceof AeroScriptListener ) ((AeroScriptListener)listener).exitExecution(this);
+		}
 	}
 
 	public final ExecutionContext execution() throws RecognitionException {
@@ -248,6 +264,14 @@ public class AeroScriptParser extends Parser {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_statement; }
+		@Override
+		public void enterRule(ParseTreeListener listener) {
+			if ( listener instanceof AeroScriptListener ) ((AeroScriptListener)listener).enterStatement(this);
+		}
+		@Override
+		public void exitRule(ParseTreeListener listener) {
+			if ( listener instanceof AeroScriptListener ) ((AeroScriptListener)listener).exitStatement(this);
+		}
 	}
 
 	public final StatementContext statement() throws RecognitionException {
@@ -295,6 +319,14 @@ public class AeroScriptParser extends Parser {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_action; }
+		@Override
+		public void enterRule(ParseTreeListener listener) {
+			if ( listener instanceof AeroScriptListener ) ((AeroScriptListener)listener).enterAction(this);
+		}
+		@Override
+		public void exitRule(ParseTreeListener listener) {
+			if ( listener instanceof AeroScriptListener ) ((AeroScriptListener)listener).exitAction(this);
+		}
 	}
 
 	public final ActionContext action() throws RecognitionException {
@@ -372,6 +404,14 @@ public class AeroScriptParser extends Parser {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_suffix; }
+		@Override
+		public void enterRule(ParseTreeListener listener) {
+			if ( listener instanceof AeroScriptListener ) ((AeroScriptListener)listener).enterSuffix(this);
+		}
+		@Override
+		public void exitRule(ParseTreeListener listener) {
+			if ( listener instanceof AeroScriptListener ) ((AeroScriptListener)listener).exitSuffix(this);
+		}
 	}
 
 	public final SuffixContext suffix() throws RecognitionException {
@@ -424,6 +464,14 @@ public class AeroScriptParser extends Parser {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_acDock; }
+		@Override
+		public void enterRule(ParseTreeListener listener) {
+			if ( listener instanceof AeroScriptListener ) ((AeroScriptListener)listener).enterAcDock(this);
+		}
+		@Override
+		public void exitRule(ParseTreeListener listener) {
+			if ( listener instanceof AeroScriptListener ) ((AeroScriptListener)listener).exitAcDock(this);
+		}
 	}
 
 	public final AcDockContext acDock() throws RecognitionException {
@@ -465,6 +513,14 @@ public class AeroScriptParser extends Parser {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_acMove; }
+		@Override
+		public void enterRule(ParseTreeListener listener) {
+			if ( listener instanceof AeroScriptListener ) ((AeroScriptListener)listener).enterAcMove(this);
+		}
+		@Override
+		public void exitRule(ParseTreeListener listener) {
+			if ( listener instanceof AeroScriptListener ) ((AeroScriptListener)listener).exitAcMove(this);
+		}
 	}
 
 	public final AcMoveContext acMove() throws RecognitionException {
@@ -548,6 +604,14 @@ public class AeroScriptParser extends Parser {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_acTurn; }
+		@Override
+		public void enterRule(ParseTreeListener listener) {
+			if ( listener instanceof AeroScriptListener ) ((AeroScriptListener)listener).enterAcTurn(this);
+		}
+		@Override
+		public void exitRule(ParseTreeListener listener) {
+			if ( listener instanceof AeroScriptListener ) ((AeroScriptListener)listener).exitAcTurn(this);
+		}
 	}
 
 	public final AcTurnContext acTurn() throws RecognitionException {
@@ -630,6 +694,14 @@ public class AeroScriptParser extends Parser {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_acAscend; }
+		@Override
+		public void enterRule(ParseTreeListener listener) {
+			if ( listener instanceof AeroScriptListener ) ((AeroScriptListener)listener).enterAcAscend(this);
+		}
+		@Override
+		public void exitRule(ParseTreeListener listener) {
+			if ( listener instanceof AeroScriptListener ) ((AeroScriptListener)listener).exitAcAscend(this);
+		}
 	}
 
 	public final AcAscendContext acAscend() throws RecognitionException {
@@ -693,6 +765,14 @@ public class AeroScriptParser extends Parser {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_acDescend; }
+		@Override
+		public void enterRule(ParseTreeListener listener) {
+			if ( listener instanceof AeroScriptListener ) ((AeroScriptListener)listener).enterAcDescend(this);
+		}
+		@Override
+		public void exitRule(ParseTreeListener listener) {
+			if ( listener instanceof AeroScriptListener ) ((AeroScriptListener)listener).exitAcDescend(this);
+		}
 	}
 
 	public final AcDescendContext acDescend() throws RecognitionException {
@@ -785,6 +865,14 @@ public class AeroScriptParser extends Parser {
 			return getRuleContext(ExpressionContext.class,i);
 		}
 		public PlusExpContext(ExpressionContext ctx) { copyFrom(ctx); }
+		@Override
+		public void enterRule(ParseTreeListener listener) {
+			if ( listener instanceof AeroScriptListener ) ((AeroScriptListener)listener).enterPlusExp(this);
+		}
+		@Override
+		public void exitRule(ParseTreeListener listener) {
+			if ( listener instanceof AeroScriptListener ) ((AeroScriptListener)listener).exitPlusExp(this);
+		}
 	}
 	@SuppressWarnings("CheckReturnValue")
 	public static class TimesExpContext extends ExpressionContext {
@@ -798,6 +886,14 @@ public class AeroScriptParser extends Parser {
 			return getRuleContext(ExpressionContext.class,i);
 		}
 		public TimesExpContext(ExpressionContext ctx) { copyFrom(ctx); }
+		@Override
+		public void enterRule(ParseTreeListener listener) {
+			if ( listener instanceof AeroScriptListener ) ((AeroScriptListener)listener).enterTimesExp(this);
+		}
+		@Override
+		public void exitRule(ParseTreeListener listener) {
+			if ( listener instanceof AeroScriptListener ) ((AeroScriptListener)listener).exitTimesExp(this);
+		}
 	}
 	@SuppressWarnings("CheckReturnValue")
 	public static class NegExpContext extends ExpressionContext {
@@ -806,11 +902,27 @@ public class AeroScriptParser extends Parser {
 			return getRuleContext(ExpressionContext.class,0);
 		}
 		public NegExpContext(ExpressionContext ctx) { copyFrom(ctx); }
+		@Override
+		public void enterRule(ParseTreeListener listener) {
+			if ( listener instanceof AeroScriptListener ) ((AeroScriptListener)listener).enterNegExp(this);
+		}
+		@Override
+		public void exitRule(ParseTreeListener listener) {
+			if ( listener instanceof AeroScriptListener ) ((AeroScriptListener)listener).exitNegExp(this);
+		}
 	}
 	@SuppressWarnings("CheckReturnValue")
 	public static class NumExpContext extends ExpressionContext {
 		public TerminalNode NUMBER() { return getToken(AeroScriptParser.NUMBER, 0); }
 		public NumExpContext(ExpressionContext ctx) { copyFrom(ctx); }
+		@Override
+		public void enterRule(ParseTreeListener listener) {
+			if ( listener instanceof AeroScriptListener ) ((AeroScriptListener)listener).enterNumExp(this);
+		}
+		@Override
+		public void exitRule(ParseTreeListener listener) {
+			if ( listener instanceof AeroScriptListener ) ((AeroScriptListener)listener).exitNumExp(this);
+		}
 	}
 	@SuppressWarnings("CheckReturnValue")
 	public static class ParentExpContext extends ExpressionContext {
@@ -820,6 +932,14 @@ public class AeroScriptParser extends Parser {
 		}
 		public TerminalNode RPAREN() { return getToken(AeroScriptParser.RPAREN, 0); }
 		public ParentExpContext(ExpressionContext ctx) { copyFrom(ctx); }
+		@Override
+		public void enterRule(ParseTreeListener listener) {
+			if ( listener instanceof AeroScriptListener ) ((AeroScriptListener)listener).enterParentExp(this);
+		}
+		@Override
+		public void exitRule(ParseTreeListener listener) {
+			if ( listener instanceof AeroScriptListener ) ((AeroScriptListener)listener).exitParentExp(this);
+		}
 	}
 	@SuppressWarnings("CheckReturnValue")
 	public static class RangeExpContext extends ExpressionContext {
@@ -828,6 +948,14 @@ public class AeroScriptParser extends Parser {
 			return getRuleContext(RangeContext.class,0);
 		}
 		public RangeExpContext(ExpressionContext ctx) { copyFrom(ctx); }
+		@Override
+		public void enterRule(ParseTreeListener listener) {
+			if ( listener instanceof AeroScriptListener ) ((AeroScriptListener)listener).enterRangeExp(this);
+		}
+		@Override
+		public void exitRule(ParseTreeListener listener) {
+			if ( listener instanceof AeroScriptListener ) ((AeroScriptListener)listener).exitRangeExp(this);
+		}
 	}
 	@SuppressWarnings("CheckReturnValue")
 	public static class MinusExpContext extends ExpressionContext {
@@ -841,6 +969,14 @@ public class AeroScriptParser extends Parser {
 			return getRuleContext(ExpressionContext.class,i);
 		}
 		public MinusExpContext(ExpressionContext ctx) { copyFrom(ctx); }
+		@Override
+		public void enterRule(ParseTreeListener listener) {
+			if ( listener instanceof AeroScriptListener ) ((AeroScriptListener)listener).enterMinusExp(this);
+		}
+		@Override
+		public void exitRule(ParseTreeListener listener) {
+			if ( listener instanceof AeroScriptListener ) ((AeroScriptListener)listener).exitMinusExp(this);
+		}
 	}
 	@SuppressWarnings("CheckReturnValue")
 	public static class PointExpContext extends ExpressionContext {
@@ -849,6 +985,14 @@ public class AeroScriptParser extends Parser {
 			return getRuleContext(PointContext.class,0);
 		}
 		public PointExpContext(ExpressionContext ctx) { copyFrom(ctx); }
+		@Override
+		public void enterRule(ParseTreeListener listener) {
+			if ( listener instanceof AeroScriptListener ) ((AeroScriptListener)listener).enterPointExp(this);
+		}
+		@Override
+		public void exitRule(ParseTreeListener listener) {
+			if ( listener instanceof AeroScriptListener ) ((AeroScriptListener)listener).exitPointExp(this);
+		}
 	}
 
 	public final ExpressionContext expression() throws RecognitionException {
@@ -1016,6 +1160,14 @@ public class AeroScriptParser extends Parser {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_point; }
+		@Override
+		public void enterRule(ParseTreeListener listener) {
+			if ( listener instanceof AeroScriptListener ) ((AeroScriptListener)listener).enterPoint(this);
+		}
+		@Override
+		public void exitRule(ParseTreeListener listener) {
+			if ( listener instanceof AeroScriptListener ) ((AeroScriptListener)listener).exitPoint(this);
+		}
 	}
 
 	public final PointContext point() throws RecognitionException {
@@ -1064,6 +1216,14 @@ public class AeroScriptParser extends Parser {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_range; }
+		@Override
+		public void enterRule(ParseTreeListener listener) {
+			if ( listener instanceof AeroScriptListener ) ((AeroScriptListener)listener).enterRange(this);
+		}
+		@Override
+		public void exitRule(ParseTreeListener listener) {
+			if ( listener instanceof AeroScriptListener ) ((AeroScriptListener)listener).exitRange(this);
+		}
 	}
 
 	public final RangeContext range() throws RecognitionException {
