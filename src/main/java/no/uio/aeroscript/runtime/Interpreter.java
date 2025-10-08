@@ -242,55 +242,84 @@ private void execute(Execution execution) {
 
 
 private void executeAction(Action action) {
+    float battery = ((Number) heap.get(Memory.BATTERY)).floatValue();
+    float altitude = ((Number) heap.get(Memory.ALTITUDE)).floatValue();
+    float distance = ((Number) heap.get(Memory.DISTANCE)).floatValue();
+
+    float time = 0f;
+    float speed = 0f;
+
+    if (action.getSeconds() != null)
+        time = ((Number) action.getSeconds().evaluate()).floatValue();
+    if (action.getSpeed() != null)
+        speed = ((Number) action.getSpeed().evaluate()).floatValue();
+
+    float cost = 0f;
 
     // --- ASCEND ---
     if (action instanceof acAscend a) {
         float value = ((Number) a.getExpression().evaluate()).floatValue();
-        float altitude = ((Number) heap.get(Memory.ALTITUDE)).floatValue() + value;
+        altitude += value;
         heap.put(Memory.ALTITUDE, altitude);
+
+        cost = altitude * 0.2f + (time * 0.1f) + (speed * 1f);
         System.out.printf("↑ Ascended by %.1f → altitude = %.1f m%n", value, altitude);
     }
 
     // --- DESCEND ---
     else if (action instanceof acDescend d) {
         if (d.getExpression() == null) {
-            heap.put(Memory.ALTITUDE, 0f);
+            altitude = 0f;
             System.out.println("↓ Descended to ground (altitude = 0 m)");
         } else {
             float value = ((Number) d.getExpression().evaluate()).floatValue();
-            float altitude = Math.max(0f, ((Number) heap.get(Memory.ALTITUDE)).floatValue() - value);
-            heap.put(Memory.ALTITUDE, altitude);
+            altitude = Math.max(0f, altitude - value);
             System.out.printf("↓ Descended by %.1f → altitude = %.1f m%n", value, altitude);
         }
+        heap.put(Memory.ALTITUDE, altitude);
+
+        cost = altitude * 0.2f + (time * 0.1f) + (speed * 1f);
     }
 
     // --- MOVE ---
     else if (action instanceof acMove m) {
         if (m.isToPoint()) {
-            System.out.printf("→ Moving to point %s%n", m.getPoint());
+            PointExpression p = (PointExpression) m.getPoint();
+            float x = ((Number) p.getLeft().evaluate()).floatValue();
+            float y = ((Number) p.getRight().evaluate()).floatValue();
+            float dist = (float) Math.sqrt(x * x + y * y);
+
+            distance += dist;
+            heap.put(Memory.DISTANCE, distance);
+
+            cost = dist * 0.7f + (time * 0.1f) + (speed * 1f);
+            System.out.printf("→ Moving to point (%.1f, %.1f), dist = %.1f (total %.1f)%n", x, y, dist, distance);
         } else {
             float dist = ((Number) m.getDistance().evaluate()).floatValue();
-            float total = ((Number) heap.get(Memory.DISTANCE)).floatValue() + dist;
-            heap.put(Memory.DISTANCE, total);
-            System.out.printf("→ Moved %.1f m (total = %.1f m)%n", dist, total);
+            distance += dist;
+            heap.put(Memory.DISTANCE, distance);
+
+            cost = dist * 0.5f + (time * 0.1f) + (speed * 1f);
+            System.out.printf("→ Moved %.1f m (total = %.1f m)%n", dist, distance);
         }
     }
 
     // --- TURN ---
     else if (action instanceof acTurn t) {
         float angle = ((Number) t.getAngle().evaluate()).floatValue();
-        System.out.printf("↻ Turned %s by %.1f degrees%n",
-                t.getDirection().toString().toLowerCase(), angle);
+        cost = angle * 0.3f + (time * 0.1f) + (speed * 1f);
+        System.out.printf("↻ Turned %s by %.1f degrees%n", t.getDirection().toString().toLowerCase(), angle);
     }
 
     // --- DOCK ---
     else if (action instanceof acDock) {
         System.out.println("🏁 Returning to base / docking");
+        System.out.printf("Total distance: %.1f m, Battery remaining: %.1f%%%n", distance, battery);
+        return; // DOCK avslutter — ikke reduser batteriet videre
     }
 
-    // --- Battery consumption (optional)
-    float battery = ((Number) heap.get(Memory.BATTERY)).floatValue();
-    battery = Math.max(0, battery - 1f);
+    // --- Oppdater batteri etter cost ---
+    battery = Math.max(0f, battery - cost);
     heap.put(Memory.BATTERY, battery);
 }
 
