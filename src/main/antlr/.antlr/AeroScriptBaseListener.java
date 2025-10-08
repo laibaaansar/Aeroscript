@@ -67,6 +67,18 @@ public class AeroScriptBaseListener implements AeroScriptListener {
 	 *
 	 * <p>The default implementation does nothing.</p>
 	 */
+	@Override public void enterSuffix(AeroScriptParser.SuffixContext ctx) { }
+	/**
+	 * {@inheritDoc}
+	 *
+	 * <p>The default implementation does nothing.</p>
+	 */
+	@Override public void exitSuffix(AeroScriptParser.SuffixContext ctx) { }
+	/**
+	 * {@inheritDoc}
+	 *
+	 * <p>The default implementation does nothing.</p>
+	 */
 	@Override public void enterAcDock(AeroScriptParser.AcDockContext ctx) { }
 	/**
 	 * {@inheritDoc}
