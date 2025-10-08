@@ -4,6 +4,12 @@ import no.uio.aeroscript.antlr.AeroScriptBaseVisitor;
 import no.uio.aeroscript.antlr.AeroScriptParser;
 import no.uio.aeroscript.ast.expr.*;
 import no.uio.aeroscript.ast.stmt.*;
+import no.uio.aeroscript.ast.stmt.Action.Action;
+import no.uio.aeroscript.ast.stmt.Action.acAscend;
+import no.uio.aeroscript.ast.stmt.Action.acDescend;
+import no.uio.aeroscript.ast.stmt.Action.acDock;
+import no.uio.aeroscript.ast.stmt.Action.acMove;
+import no.uio.aeroscript.ast.stmt.Action.acTurn;
 import no.uio.aeroscript.type.*;
 
 import java.util.*;
@@ -15,10 +21,115 @@ public class Interpreter extends AeroScriptBaseVisitor<Object> {
     private Stack<Statement> stack;
     private HashMap<String, ArrayList<Statement>> methodTable = new HashMap<>();
 
-    public Interpreter(HashMap<Memory, Object> heap, Stack<Statement> stack) {
-        this.heap = heap;
-        this.stack = stack;
+      public Interpreter() {
+        heap = new HashMap<>();
+        stack = new Stack<>();
+        methodTable = new HashMap<>();
+        heap.put(Memory.ALTITUDE, 0f);
+        heap.put(Memory.BATTERY, 100f);
+        heap.put(Memory.DISTANCE, 0f);
+        heap.put(Memory.INITIAL_MODE, null);
     }
+
+    @Override
+    public ArrayList<Execution> visitProgram(AeroScriptParser.ProgramContext ctx) {
+        ArrayList<Execution> executions = new ArrayList<>();
+
+        for (var execCtx : ctx.execution()) {
+            executions.add((Execution) visit(execCtx));
+        }
+
+        // lagre alle executioner i methodTable 
+        for (Execution e : executions) {
+            methodTable.put(e.getId(), new ArrayList<>(e.getBody()));
+        }
+
+        return executions;
+    }
+
+    @Override
+    public Execution visitExecution(AeroScriptParser.ExecutionContext ctx){
+        // Hent første ID etter ->
+        String sourceId = ctx.ID(0).getText();
+
+        // Hent eventuell ID etter siste ->
+        String targetId = ctx.ID().size() > 1 ? ctx.ID(1).getText() : null;
+        boolean isStart = ctx.ARROW(0) != null; 
+
+        // Hent body
+        List<Statement> body = new ArrayList<>();
+        for (var stmtCtx : ctx.statement()) {
+            body.add((Statement) visit(stmtCtx));
+        }
+        return new Execution(sourceId, body, targetId, isStart);
+       
+    }
+
+   @Override
+    public Statement visitStatement(AeroScriptParser.StatementContext ctx) {
+        return (Statement) visit(ctx.action());
+    }
+    
+   @Override
+public Action visitAction(AeroScriptParser.ActionContext ctx) {
+    Expression seconds = null;
+    Expression speed = null;
+
+   if (ctx.suffix() != null) {
+    String text = ctx.suffix().getText();
+
+    if (text.contains("seconds"))
+        seconds = visitExpression(ctx.suffix().expression());
+    else if (text.contains("speed"))
+        speed = visitExpression(ctx.suffix().expression());
+}
+
+    
+
+     if (ctx.acAscend() != null) {
+        Expression expr = visitExpression(ctx.acAscend().expression(0));
+        return new acAscend(expr, seconds, speed);
+    }
+
+    if (ctx.acDescend() != null) {
+        if (ctx.acDescend().getText().contains("ground"))
+            return new acDescend(seconds, speed); // to ground-variant
+        Expression expr = visitExpression(ctx.acDescend().expression(0));
+        return new acDescend(expr, seconds, speed);
+    }
+
+    if (ctx.acMove() != null) {
+        Expression expr = null;
+        if (ctx.acMove().NUMBER() != null)
+            expr = new NumberExpression(Float.parseFloat(ctx.acMove().NUMBER().getText()));
+        else
+            expr = (Expression) visit(ctx.acMove().point());
+        return new acMove(expr, seconds, speed);
+    }
+
+    if (ctx.acTurn() != null) {
+    AeroScriptParser.AcTurnContext tctx = ctx.acTurn();
+    //Bestem retning
+    acTurn.Direction dir = acTurn.Direction.NONE;
+    if (tctx.getText().contains("left"))
+        dir = acTurn.Direction.LEFT;
+    else if (tctx.getText().contains("right"))
+        dir = acTurn.Direction.RIGHT;
+
+    //Hent uttrykket etter "by"
+    Expression angle = visitExpression(tctx.expression(0));
+
+    //Opprett objektet med alle fire argumenter
+    return new acTurn(dir, angle, seconds, speed);
+}
+
+    if (ctx.acDock() != null)
+        return new acDock(seconds, speed);
+
+    throw new RuntimeException("Unknown action: " + ctx.getText());
+}
+
+
 
     @Override
     public Object visitPoint(AeroScriptParser.PointContext ctx) {
@@ -38,12 +149,9 @@ public class Interpreter extends AeroScriptBaseVisitor<Object> {
         return new Range(start, end);
     }
 
-    /* Program = list of executions */
-    @Override
-    public ArrayList<Execution> visitProgram(AeroScriptParser.ProgramContext ctx) {
-        // Implement the method
-        return new ArrayList<Execution>();
-    }
+    
+
+
 
     /* Expressions */
     public Expression visitExpression(AeroScriptParser.ExpressionContext ctx) {
