@@ -12,12 +12,25 @@ public class Execution {
         this.body = body;
         this.targetId = targetId; // kan være null hvis ingen target
     }
+
+
     @Override
     public String toString() {
         return "Execution from " + Id +
                " { " + body + " } " +
                (targetId != null ? " -> " + targetId : "");
     }
+
+
+    public String getId() {
+        return Id;
+    }
+
+
+    public List<Statement> getBody() {
+    return body;
+}
+
     
 }
 
