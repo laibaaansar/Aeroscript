@@ -39,13 +39,13 @@ public class Main {
         heap.put(Memory.INITIAL_MODE, "AUTO");
         heap.put(Memory.VARIABLES, new HashMap<>());
 
-        System.out.printf("🚁 Startposisjon: (%.1f, %.1f), Batteri: %.1f%%%n",
+        System.out.printf(" Startposisjon: (%.1f, %.1f), Batteri: %.1f%%%n",
                 initialPosition.getX(), initialPosition.getY(), initialBattery);
 
         try {
             // --- LES INN FILEN ---
             String content = new String(Files.readAllBytes(Paths.get(path)));
-            System.out.println("✅ Fil lastet inn, starter parsing...\n");
+            System.out.println("Fil lastet inn, starter parsing...\n");
 
             // --- PARSE MED ANTLR ---
             AeroScriptLexer lexer = new AeroScriptLexer(CharStreams.fromString(content));
@@ -68,11 +68,11 @@ public class Main {
             float totalDistance = ((Number) heap.get(Memory.DISTANCE)).floatValue();
 
             System.out.println("\n=============================");
-            System.out.println("🏁  DRONEFLYVNING FULLFØRT");
+            System.out.println(" DRONEFLYVNING FULLFØRT");
             System.out.println("=============================");
-            System.out.printf("🔋 Batterinivå: %.1f%%%n", finalBattery);
-            System.out.printf("📏 Distanse fløyet: %.1f m%n", totalDistance);
-            System.out.printf("🛫 Slutthøyde: %.1f m%n", finalAltitude);
+            System.out.printf("Batterinivå: %.1f%%%n", finalBattery);
+            System.out.printf("Distanse fløyet: %.1f m%n", totalDistance);
+            System.out.printf("Slutthøyde: %.1f m%n", finalAltitude);
             System.out.println("=============================");
 
         } catch (ParseCancellationException e) {
