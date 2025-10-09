@@ -16,6 +16,8 @@ public class PointExpression extends Expression {
         this.right.print();
         System.out.print(")\n");
     }
+    public Expression getLeft() { return left; }   
+    public Expression getRight() { return right; }
 
     @Override
     public Point evaluate(){

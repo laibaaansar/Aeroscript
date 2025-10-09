@@ -46,12 +46,20 @@ statement
     ;
 
 action
-    : acDock
-    | acMove
-    | acTurn
-    | acAscend
-    | acDescend
+    : (acAscend
+    |  acDescend
+    |  acMove
+    |  acTurn
+    |  acDock) suffix?
     ;
+
+
+
+suffix
+    : 'for' expression 'seconds'
+    | 'at' 'speed' expression
+    ;
+
 
 acDock
     : 'return' 'to' 'base'
@@ -89,5 +97,6 @@ expression : NEG expression #NegExp
 
 point : LPAREN left = expression COMMA right = expression RPAREN ;
 range : LSQUARE left = expression COMMA right = expression RSQUARE ;
+
 
 
