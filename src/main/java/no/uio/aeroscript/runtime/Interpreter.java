@@ -147,15 +147,11 @@ public class Interpreter extends AeroScriptBaseVisitor<Object> {
 
     
 
-
-
     @Override
-    public Object visitPoint(AeroScriptParser.PointContext ctx) {
-        Expression xNode = (Expression) visit(ctx.expression(0));
-        Expression yNode = (Expression) visit(ctx.expression(1));
-        float x = Float.parseFloat(xNode.evaluate().toString());
-        float y = Float.parseFloat(yNode.evaluate().toString());
-        return new Point(x, y);
+    public Expression visitPoint(AeroScriptParser.PointContext ctx) {
+        Expression xNode = visitExpression(ctx.expression(0));
+        Expression yNode = visitExpression(ctx.expression(1));
+        return new PointExpression(xNode, yNode);
     }
 
     @Override
