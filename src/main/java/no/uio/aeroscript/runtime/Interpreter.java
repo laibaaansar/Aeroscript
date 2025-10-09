@@ -37,21 +37,30 @@ public class Interpreter extends AeroScriptBaseVisitor<Object> {
 }
 
 
-    @Override
-    public ArrayList<Execution> visitProgram(AeroScriptParser.ProgramContext ctx) {
+   @Override
+ public ArrayList<Execution> visitProgram(AeroScriptParser.ProgramContext ctx) {
         ArrayList<Execution> executions = new ArrayList<>();
 
-        for (var execCtx : ctx.execution()) {
-            executions.add((Execution) visit(execCtx));
+        if (ctx == null || ctx.execution() == null) return executions;
+
+        for (AeroScriptParser.ExecutionContext execCtx : ctx.execution()) {
+            Execution e = visitExecution(execCtx); 
+            executions.add(e);
         }
 
-        // lagre alle executioner i methodTable 
         for (Execution e : executions) {
             methodTable.put(e.getId(), new ArrayList<>(e.getBody()));
         }
 
+        if (!executions.isEmpty()) {
+    System.out.println("DEBUG → Execution type: " + executions.get(0).getClass().getName());
+}
+
+
         return executions;
-    }
+}
+
+
 
     @Override
     public Execution visitExecution(AeroScriptParser.ExecutionContext ctx){

@@ -53,7 +53,7 @@ class InterpreterTest {
         return parser.expression();
     }
 
-    @Test
+   @Test
     void getFirstExecution() {
         initInterpreter();
         Interpreter interpreter = new Interpreter(this.heap, this.stack);
@@ -75,6 +75,7 @@ class InterpreterTest {
         assertTrue(e1.isStart());
         assertEquals("next", e1.getTargetId());
     }
+
 
     @Test
     void getPosition() {
@@ -148,7 +149,8 @@ class InterpreterTest {
         AeroScriptParser parser = new AeroScriptParser(tokens);
 
         var programCtx = parser.program();
-        var executions = interpreter.visitProgram(programCtx);
+        List<Execution> executions = interpreter.visitProgram(programCtx);
+
 
         assertNotNull(executions);
         assertEquals(9, executions.size(), "Programmet skal ha 9 executions");
