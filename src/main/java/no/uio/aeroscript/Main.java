@@ -76,9 +76,9 @@ public class Main {
             System.out.println("=============================");
 
         } catch (ParseCancellationException e) {
-            System.err.println("❌ Parserfeil: " + e.getMessage());
+            System.err.println("Parserfeil: " + e.getMessage());
         } catch (IOException e) {
-            System.err.println("❌ Feil ved lesing av fil: " + e.getMessage());
+            System.err.println("Feil ved lesing av fil: " + e.getMessage());
         }
     }
 }
