@@ -324,7 +324,7 @@ private void executeAction(Action action) {
 
     // --- DOCK ---
     else if (action instanceof acDock) {
-        System.out.println("🏁 Returning to base / docking");
+        System.out.println("Returning to base / docking");
         System.out.printf("Total distance: %.1f m, Battery remaining: %.1f%%%n", distance, battery);
         return; // DOCK avslutter — ikke reduser batteriet videre
     }
