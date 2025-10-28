@@ -35,6 +35,21 @@ public class Interpreter extends AeroScriptBaseVisitor<Object> {
     this.stack = stack;
     this.methodTable = new HashMap<>();
 }
+    // START ADDED TO OBLIG3
+    public void setFirstExecution(Execution firstExecution) {
+        // Implement for Oblig3
+    }
+
+    public Map<String, Runnable> getListeners() {
+        // Implement for Oblig3
+        return null;
+    }
+
+    public Execution getFirstExecution() {
+        // Implement for Oblig3
+        return null;
+    }
+// END ADDED TO OBLIG3
 
 
    @Override

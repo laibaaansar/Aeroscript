@@ -4,14 +4,20 @@ import no.uio.aeroscript.antlr.AeroScriptLexer;
 import no.uio.aeroscript.antlr.AeroScriptParser;
 import no.uio.aeroscript.ast.stmt.Execution;
 import no.uio.aeroscript.runtime.Interpreter;
+//...
+import no.uio.aeroscript.runtime.REPL;
+//...
 import no.uio.aeroscript.type.Memory;
 import no.uio.aeroscript.type.Point;
 import no.uio.aeroscript.ast.stmt.Statement;
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.CommonTokenStream;
 import org.antlr.v4.runtime.misc.ParseCancellationException;
+//...
+import org.jline.reader.LineReader;
+import org.jline.reader.LineReaderBuilder;
+//...
 
-import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.ArrayList;
@@ -21,64 +27,91 @@ import java.util.Stack;
 public class Main {
     public static void main(String[] args) {
         System.setProperty("org.jline.terminal.dumb", "true");
-
-        // --- FILBANEN ---
-        String path = "src/test/resources/program.aero"; // Du kan endre denne til ønsket fil
-        System.out.println("📂 Laster program fra: " + path);
-
-        // --- OPPSETT AV MINNE ---
         HashMap<Memory, Object> heap = new HashMap<>();
         Stack<Statement> stack = new Stack<>();
+        float batteryLevel;
+        Point initialPosition;
 
-        float initialBattery = 100.0f;
-        Point initialPosition = new Point(0.0f, 0.0f);
+        if (args.length < 1) {
+            System.err.println("Usage: java -jar aeroscript.jar <path to file> [-b <battery level>] [-p <x> <y>]");
+            System.exit(1);
+        }
+        String path = args[0];
+        // check if the user used the option -b to set the battery level
+        if (args.length > 1 && args[1].equals("-b")) {
+            batteryLevel = Float.parseFloat(args[2]);
+        } else if (args.length > 3 && args[4].equals("-b")) {
+            batteryLevel = Float.parseFloat(args[5]);
+        } else {
+            batteryLevel = 100.0f;
+        }
 
-        heap.put(Memory.BATTERY, initialBattery);
-        heap.put(Memory.ALTITUDE, 0.0f);
-        heap.put(Memory.DISTANCE, 0.0f);
-        heap.put(Memory.INITIAL_MODE, "AUTO");
-        heap.put(Memory.VARIABLES, new HashMap<>());
+        // check if the user used the option -p to set the initial position
+        if (args.length > 1 && args[1].equals("-p")) {
+            initialPosition = new Point(Float.parseFloat(args[2]), Float.parseFloat(args[3]));
+        } else if (args.length > 3 && args[3].equals("-p")) {
+            initialPosition = new Point(Float.parseFloat(args[4]), Float.parseFloat(args[5]));
+        } else {
+            initialPosition = new Point(0.0f, 0.0f);
+        }
 
-        System.out.printf(" Startposisjon: (%.1f, %.1f), Batteri: %.1f%%%n",
-                initialPosition.getX(), initialPosition.getY(), initialBattery);
+        float initialX = initialPosition.getX();
+        float initialY = initialPosition.getY();
+        float initialZ = 0.0f;
 
+        HashMap<Memory, HashMap<String, Object>> variables = new HashMap<>();
+        variables.put(Memory.VARIABLES, new HashMap<>());
+        HashMap<String, Object> vars = variables.get(Memory.VARIABLES);
+
+        vars.put("initial position", initialPosition);
+        vars.put("current position", initialPosition);
+        vars.put("battery level", batteryLevel);
+        vars.put("initial battery level", batteryLevel);
+        vars.put("distance travelled", 0.0f);
+        vars.put("altitude", 0.0f);
+
+        heap.put(Memory.VARIABLES, vars);
         try {
-            // --- LES INN FILEN ---
             String content = new String(Files.readAllBytes(Paths.get(path)));
-            System.out.println("Fil lastet inn, starter parsing...\n");
+            try {
+                // Read all bytes of the file for parsing using the interpreter.
+                AeroScriptLexer lexer = new AeroScriptLexer(CharStreams.fromString(content));
+                CommonTokenStream tokens = new CommonTokenStream(lexer);
+                AeroScriptParser parser = new AeroScriptParser(tokens);
+                AeroScriptParser.ProgramContext programContext = parser.program();
 
-            // --- PARSE MED ANTLR ---
-            AeroScriptLexer lexer = new AeroScriptLexer(CharStreams.fromString(content));
-            CommonTokenStream tokens = new CommonTokenStream(lexer);
-            AeroScriptParser parser = new AeroScriptParser(tokens);
-            AeroScriptParser.ProgramContext programContext = parser.program();
+                Interpreter interpreter = new Interpreter(heap, stack);
+                // Continue implementation for the interpreter
 
-            // --- INITIALISER INTERPRETER ---
-            Interpreter interpreter = new Interpreter(heap, stack);
-            ArrayList<Execution> executions = interpreter.visitProgram(programContext);
 
-            System.out.println("🔧 Parser ferdig — kjører droneprogram...\n");
+//...
+                REPL repl = new REPL(heap, interpreter.getListeners(), interpreter.getFirstExecution());
+                System.out.println("Welcome to the AeroScript REPL!");
+                while(!repl.isTerminating()) {
+                    System.setProperty("org.jline.terminal", "jline.UnsupportedTerminal");
+                    LineReader reader = LineReaderBuilder.builder().build();
+                    String next;
+                    String left;
+                    String[] splits;
+                    do {
+                        next = reader.readLine("MO> ");
+                        if (next == null) {
+                            break;
+                        }
+                        splits = next.trim().split(" ", 2);
+                        left = splits.length == 1 ? "" : splits[1].trim();
+                    } while (!repl.command(splits[0], left));
+                }
+//...
 
-            // --- KJØR PROGRAMMET ---
-            interpreter.executeProgram(executions);
+                // Print the initial position, initial battery capacity, final position, final battery level and distance travelled here
 
-            // --- RESULTATER ETTER KJØRING ---
-            float finalBattery = ((Number) heap.get(Memory.BATTERY)).floatValue();
-            float finalAltitude = ((Number) heap.get(Memory.ALTITUDE)).floatValue();
-            float totalDistance = ((Number) heap.get(Memory.DISTANCE)).floatValue();
-
-            System.out.println("\n=============================");
-            System.out.println(" DRONEFLYVNING FULLFØRT");
-            System.out.println("=============================");
-            System.out.printf("Batterinivå: %.1f%%%n", finalBattery);
-            System.out.printf("Distanse fløyet: %.1f m%n", totalDistance);
-            System.out.printf("Slutthøyde: %.1f m%n", finalAltitude);
-            System.out.println("=============================");
-
-        } catch (ParseCancellationException e) {
-            System.err.println("Parserfeil: " + e.getMessage());
-        } catch (IOException e) {
-            System.err.println("Feil ved lesing av fil: " + e.getMessage());
+                System.out.println("Execution complete!");
+            } catch (ParseCancellationException e) {
+                System.err.println("Parser error: " + e.getMessage());
+            }
+        }  catch (/*IOException e*/Exception e) {
+            System.err.println("Error reading file: " + e.getMessage());
         }
     }
 }
