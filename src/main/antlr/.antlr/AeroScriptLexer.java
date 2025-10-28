@@ -46,7 +46,7 @@ public class AeroScriptLexer extends Lexer {
 
 	private static String[] makeLiteralNames() {
 		return new String[] {
-			null, "'on'", "'obstacle'", "'low battery'", "'message'", "'for'", "'seconds'", 
+			null, "'ON'", "'obstacle'", "'low battery'", "'message'", "'for'", "'seconds'", 
 			"'at'", "'speed'", "'return'", "'to'", "'base'", "'move'", "'by'", "'turn'", 
 			"'right'", "'left'", "'ascend'", "'descend'", "'ground'", null, null, 
 			null, "'{'", "'}'", "'['", "']'", "'('", "')'", "'--'", "';'", "','", 
@@ -206,8 +206,8 @@ public class AeroScriptLexer extends Lexer {
 		"\u0000\u0000A\u00f8\u0001\u0000\u0000\u0000C\u00fa\u0001\u0000\u0000\u0000"+
 		"E\u00fc\u0001\u0000\u0000\u0000G\u00fe\u0001\u0000\u0000\u0000I\u0105"+
 		"\u0001\u0000\u0000\u0000K\u010c\u0001\u0000\u0000\u0000M\u0111\u0001\u0000"+
-		"\u0000\u0000O\u011d\u0001\u0000\u0000\u0000QR\u0005o\u0000\u0000RS\u0005"+
-		"n\u0000\u0000S\u0002\u0001\u0000\u0000\u0000TU\u0005o\u0000\u0000UV\u0005"+
+		"\u0000\u0000O\u011d\u0001\u0000\u0000\u0000QR\u0005O\u0000\u0000RS\u0005"+
+		"N\u0000\u0000S\u0002\u0001\u0000\u0000\u0000TU\u0005o\u0000\u0000UV\u0005"+
 		"b\u0000\u0000VW\u0005s\u0000\u0000WX\u0005t\u0000\u0000XY\u0005a\u0000"+
 		"\u0000YZ\u0005c\u0000\u0000Z[\u0005l\u0000\u0000[\\\u0005e\u0000\u0000"+
 		"\\\u0004\u0001\u0000\u0000\u0000]^\u0005l\u0000\u0000^_\u0005o\u0000\u0000"+

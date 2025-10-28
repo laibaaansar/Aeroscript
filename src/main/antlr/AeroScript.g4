@@ -48,7 +48,7 @@ statement
     
 reaction
     :
-    'on'  event (ARROW ID) ?
+    'ON'  event (ARROW ID) ?
     ;
 
 event

@@ -52,28 +52,28 @@ public class Interpreter extends AeroScriptBaseVisitor<Object> {
 // END ADDED TO OBLIG3
 
 
-   @Override
- public ArrayList<Execution> visitProgram(AeroScriptParser.ProgramContext ctx) {
-        ArrayList<Execution> executions = new ArrayList<>();
+    @Override
+    public ArrayList<Execution> visitProgram(AeroScriptParser.ProgramContext ctx) {
+            ArrayList<Execution> executions = new ArrayList<>();
 
-        if (ctx == null || ctx.execution() == null) return executions;
+            if (ctx == null || ctx.execution() == null) return executions;
 
-        for (AeroScriptParser.ExecutionContext execCtx : ctx.execution()) {
-            Execution e = visitExecution(execCtx); 
-            executions.add(e);
-        }
+            for (AeroScriptParser.ExecutionContext execCtx : ctx.execution()) {
+                Execution e = visitExecution(execCtx); 
+                executions.add(e);
+            }
 
-        for (Execution e : executions) {
-            methodTable.put(e.getId(), new ArrayList<>(e.getBody()));
-        }
+            for (Execution e : executions) {
+                methodTable.put(e.getId(), new ArrayList<>(e.getBody()));
+            }
 
-        if (!executions.isEmpty()) {
-    System.out.println("DEBUG → Execution type: " + executions.get(0).getClass().getName());
-}
+            if (!executions.isEmpty()) {
+        System.out.println("DEBUG → Execution type: " + executions.get(0).getClass().getName());
+    }
 
 
-        return executions;
-}
+            return executions;
+    }
 
 
 
