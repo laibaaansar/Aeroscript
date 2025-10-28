@@ -42,7 +42,19 @@ ARROW : '->';
 
 
 statement
-    : action
+    : action 
+    | reaction
+    ;
+    
+reaction
+    :
+    'on'  event (ARROW ID) ?
+    ;
+
+event
+    :'obstacle'
+    |'low battery'
+    | 'message' '['ID']'
     ;
 
 action
