@@ -37,6 +37,22 @@ public class Execution {
 }
     public boolean isStart() { return isStart; }
 
+    public void receiveMessage(String message) {
+    // Finn Reaction i body som matcher "message [message]"
+    // Hvis funnet: kall interpreter.executeMode(targetId)
+}
+
+    public void receiveLowBattery() {
+        // Finn Reaction med event == "low battery"
+        // Hvis funnet: kall interpreter.executeMode(targetId)
+    }
+
+    public void receiveObstacle() {
+        // Finn Reaction med event == "obstacle"
+        // Hvis funnet: kall interpreter.executeMode(targetId)
+    }
+
+
 
     
 }

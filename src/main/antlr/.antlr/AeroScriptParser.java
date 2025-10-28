@@ -41,7 +41,7 @@ public class AeroScriptParser extends Parser {
 
 	private static String[] makeLiteralNames() {
 		return new String[] {
-			null, "'on'", "'obstacle'", "'low battery'", "'message'", "'for'", "'seconds'", 
+			null, "'ON'", "'obstacle'", "'low battery'", "'message'", "'for'", "'seconds'", 
 			"'at'", "'speed'", "'return'", "'to'", "'base'", "'move'", "'by'", "'turn'", 
 			"'right'", "'left'", "'ascend'", "'descend'", "'ground'", null, null, 
 			null, "'{'", "'}'", "'['", "']'", "'('", "')'", "'--'", "';'", "','", 
