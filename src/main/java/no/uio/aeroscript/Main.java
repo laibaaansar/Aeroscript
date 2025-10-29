@@ -111,7 +111,8 @@ public class Main {
                 System.err.println("Parser error: " + e.getMessage());
             }
         }  catch (/*IOException e*/Exception e) {
-            System.err.println("Error reading file: " + e.getMessage());
+            System.err.println("Error reading file at path: " + path);
+            e.printStackTrace();
         }
     }
 }

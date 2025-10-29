@@ -1,5 +1,4 @@
 grammar AeroScript;
-
 @header {
 package no.uio.aeroscript.antlr;
 }
@@ -57,7 +56,7 @@ reaction
 
 event
   : OBSTACLE                             
-  | LOW BATTERY                           
+  | LOW BATTERY                          
   | MESSAGE LSQUARE ID RSQUARE            
   ;
 
