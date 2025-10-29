@@ -1,4 +1,4 @@
-// Generated from /Users/insaaf._./Desktop/oblig2_in2031/src/main/antlr/AeroScript.g4 by ANTLR 4.13.1
+// Generated from /Users/laibaansar/Desktop/oblig2_in2031/src/main/antlr/AeroScript.g4 by ANTLR 4.13.1
 
 package no.uio.aeroscript.antlr;
 
@@ -50,6 +50,30 @@ public class AeroScriptBaseListener implements AeroScriptListener {
 	 * <p>The default implementation does nothing.</p>
 	 */
 	@Override public void exitStatement(AeroScriptParser.StatementContext ctx) { }
+	/**
+	 * {@inheritDoc}
+	 *
+	 * <p>The default implementation does nothing.</p>
+	 */
+	@Override public void enterReaction(AeroScriptParser.ReactionContext ctx) { }
+	/**
+	 * {@inheritDoc}
+	 *
+	 * <p>The default implementation does nothing.</p>
+	 */
+	@Override public void exitReaction(AeroScriptParser.ReactionContext ctx) { }
+	/**
+	 * {@inheritDoc}
+	 *
+	 * <p>The default implementation does nothing.</p>
+	 */
+	@Override public void enterEvent(AeroScriptParser.EventContext ctx) { }
+	/**
+	 * {@inheritDoc}
+	 *
+	 * <p>The default implementation does nothing.</p>
+	 */
+	@Override public void exitEvent(AeroScriptParser.EventContext ctx) { }
 	/**
 	 * {@inheritDoc}
 	 *

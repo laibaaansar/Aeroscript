@@ -1,4 +1,4 @@
-// Generated from /Users/insaaf._./Desktop/oblig2_in2031/src/main/antlr/AeroScript.g4 by ANTLR 4.13.1
+// Generated from /Users/laibaansar/Desktop/oblig2_in2031/src/main/antlr/AeroScript.g4 by ANTLR 4.13.1
 
 package no.uio.aeroscript.antlr;
 
@@ -39,6 +39,26 @@ public interface AeroScriptListener extends ParseTreeListener {
 	 * @param ctx the parse tree
 	 */
 	void exitStatement(AeroScriptParser.StatementContext ctx);
+	/**
+	 * Enter a parse tree produced by {@link AeroScriptParser#reaction}.
+	 * @param ctx the parse tree
+	 */
+	void enterReaction(AeroScriptParser.ReactionContext ctx);
+	/**
+	 * Exit a parse tree produced by {@link AeroScriptParser#reaction}.
+	 * @param ctx the parse tree
+	 */
+	void exitReaction(AeroScriptParser.ReactionContext ctx);
+	/**
+	 * Enter a parse tree produced by {@link AeroScriptParser#event}.
+	 * @param ctx the parse tree
+	 */
+	void enterEvent(AeroScriptParser.EventContext ctx);
+	/**
+	 * Exit a parse tree produced by {@link AeroScriptParser#event}.
+	 * @param ctx the parse tree
+	 */
+	void exitEvent(AeroScriptParser.EventContext ctx);
 	/**
 	 * Enter a parse tree produced by {@link AeroScriptParser#action}.
 	 * @param ctx the parse tree

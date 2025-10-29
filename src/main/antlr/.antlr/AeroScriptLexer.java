@@ -1,4 +1,4 @@
-// Generated from /Users/insaaf._./Desktop/IN2031/oblig2_in2031/src/main/antlr/AeroScript.g4 by ANTLR 4.13.1
+// Generated from /Users/laibaansar/Desktop/oblig2_in2031/src/main/antlr/AeroScript.g4 by ANTLR 4.13.1
 
 package no.uio.aeroscript.antlr;
 
