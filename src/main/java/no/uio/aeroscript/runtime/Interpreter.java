@@ -97,8 +97,14 @@ public class Interpreter extends AeroScriptBaseVisitor<Object> {
 
    @Override
     public Statement visitStatement(AeroScriptParser.StatementContext ctx) {
-        return (Statement) visit(ctx.action());
+        if (ctx.action() != null) {
+            return visitAction(ctx.action());
+        } else if (ctx.reaction() != null) {
+            return visitReaction(ctx.reaction());
+        }
+        return null;
     }
+
     
    @Override
     public Action visitAction(AeroScriptParser.ActionContext ctx) {
@@ -114,7 +120,7 @@ public class Interpreter extends AeroScriptBaseVisitor<Object> {
             speed = visitExpression(ctx.suffix().expression());
     }
 
-        
+
 
     if (ctx.acAscend() != null) {
             Expression expr = visitExpression(ctx.acAscend().expression(0));
@@ -166,6 +172,27 @@ public class Interpreter extends AeroScriptBaseVisitor<Object> {
 
         throw new RuntimeException("Unknown action: " + ctx.getText());
     }
+
+    @Override
+    public Reaction visitReaction(AeroScriptParser.ReactionContext ctx) {
+        String eventType;
+        String messageId = null;
+
+        if (ctx.event() instanceof AeroScriptParser.ObstacleEventContext) {
+            eventType = "obstacle";
+        } else if (ctx.event() instanceof AeroScriptParser.LowBatteryEventContext) {
+            eventType = "low battery";
+        } else if (ctx.event() instanceof AeroScriptParser.MessageEventContext) {
+            eventType = "message";
+            messageId = ((AeroScriptParser.MessageEventContext) ctx.event()).ID().getText();
+        } else {
+            throw new RuntimeException("Unknown event type in reaction");
+        }
+
+        String targetMode = ctx.ID().getText();
+        return new Reaction(eventType, messageId, targetMode);
+    }
+
 
     
 

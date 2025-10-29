@@ -1,4 +1,4 @@
-package no.uio.aeroscript;
+/*package no.uio.aeroscript;
 
 import no.uio.aeroscript.antlr.AeroScriptLexer;
 import no.uio.aeroscript.antlr.AeroScriptParser;
@@ -110,8 +110,8 @@ public class Main {
             } catch (ParseCancellationException e) {
                 System.err.println("Parser error: " + e.getMessage());
             }
-        }  catch (/*IOException e*/Exception e) {
+        }  catch (/*IOException eException e) {
             System.err.println("Error reading file: " + e.getMessage());
         }
     }
-}
+}*/
