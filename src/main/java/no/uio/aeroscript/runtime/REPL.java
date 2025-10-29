@@ -1,5 +1,5 @@
 package no.uio.aeroscript.runtime;
-
+/* 
 import no.uio.aeroscript.ast.stmt.Execution;
 import no.uio.aeroscript.type.Memory;
 
@@ -10,7 +10,9 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
 
+
 // Enkel kommandokapsling for REPL
+
 class Command {
     private final String name;
     private final REPL repl;
@@ -201,4 +203,4 @@ public class REPL {
         System.out.println("Terminating the REPL");
         this.terminating = true;
     }
-}
+}*/

@@ -28,7 +28,11 @@ TIMES   : '*';
 // Define all the elements of the language for the various keywords that you need
 RANDOM  : 'random';
 POINT   : 'point';
-
+ON       : 'on';
+OBSTACLE : 'obstacle';
+LOW      : 'low';
+BATTERY  : 'battery';
+MESSAGE  : 'message';
 // Keywords
 ID: [a-zA-Z_]+; // Allow underscore in ID
 NUMBER: [0-9]+('.'[0-9]+)?;
@@ -48,14 +52,14 @@ statement
     
 reaction
     :
-    'ON'  event (ARROW ID) ?
+    ON  event ARROW ID
     ;
 
 event
-    :'obstacle'
-    |'low battery'
-    | 'message' '['ID']'
-    ;
+  : OBSTACLE                             
+  | LOW BATTERY                           
+  | MESSAGE LSQUARE ID RSQUARE            
+  ;
 
 action
     : (acAscend
