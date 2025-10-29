@@ -1,5 +1,5 @@
 package no.uio.aeroscript.runtime;
-/* 
+
 import no.uio.aeroscript.ast.stmt.Execution;
 import no.uio.aeroscript.type.Memory;
 
@@ -203,4 +203,4 @@ public class REPL {
         System.out.println("Terminating the REPL");
         this.terminating = true;
     }
-}*/
+}

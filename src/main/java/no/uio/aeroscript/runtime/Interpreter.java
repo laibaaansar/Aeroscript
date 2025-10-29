@@ -67,7 +67,7 @@ public class Interpreter extends AeroScriptBaseVisitor<Object> {
         return firstExecution;
     }
 
-    /** Skann alle modes i methodTable og bygg eventRegistry + listeners. Kall etter visitProgram(). */
+    /** Skann alle modes i methodTable og bygg eventRegistry + listeners. Kall etter visitProgram().*/ 
     public void registerAllReactions() {
         for (var entry : methodTable.entrySet()) {
             List<Statement> stmts = entry.getValue();
@@ -100,7 +100,7 @@ public class Interpreter extends AeroScriptBaseVisitor<Object> {
         }
     }
 
-    /** Kalles av REPL: message <id> */
+    /** Kalles av REPL: message <id>*/ 
     public void triggerMessageEvent(String messageId) {
         String key = "message:" + messageId;
         String target = eventRegistry.get(key);
@@ -155,42 +155,6 @@ public class Interpreter extends AeroScriptBaseVisitor<Object> {
         return new Execution(sourceId, body, targetId, isStart);
     }
 
-    @Override
-    public Statement visitStatement(AeroScriptParser.StatementContext ctx) {
-
-        if (ctx.action() != null) {
-            return visitAction(ctx.action());
-        } else if (ctx.reaction() != null) {
-            return visitReaction(ctx.reaction());
-        }
-        return null;
-    }
-
-    
-   @Override
-
-        if (ctx.action() != null) return (Statement) visit(ctx.action());
-        if (ctx.reaction() != null) return (Statement) visitReaction(ctx.reaction());
-        throw new RuntimeException("Unknown statement: " + ctx.getText());
-    }
-    public Reaction visitReaction(AeroScriptParser.ReactionContext ctx) {
-        // 'ON' event ('->' ID)?
-        String target = (ctx.ID() != null) ? ctx.ID().getText() : null;
-        AeroScriptParser.EventContext ectx = ctx.event();
-        if (ectx == null) throw new RuntimeException("Missing event in reaction");
-
-        String et = ectx.getText();
-        // NB: 'message [ID]' blir ofte "message[ID]" i getText(); hent ID eksplisitt
-        if (et.startsWith("message")) {
-            String msg = ectx.ID().getText();
-            return new Reaction("message", msg, target);
-        } else if ("lowbattery".equals(et) || "low battery".equals(et)) {
-            return new Reaction("low battery", null, target);
-        } else if ("obstacle".equals(et)) {
-            return new Reaction("obstacle", null, target);
-        }
-        throw new RuntimeException("Unsupported event: " + et);
-    }
 
     @Override
 
@@ -246,25 +210,40 @@ public class Interpreter extends AeroScriptBaseVisitor<Object> {
     }
 
 
+
+
+    @Override
+    public Statement visitStatement(AeroScriptParser.StatementContext ctx) {
+        if (ctx.action() != null) {
+            return visitAction(ctx.action());
+        } else if (ctx.reaction() != null) {
+            return visitReaction(ctx.reaction());
+        }
+        throw new RuntimeException("Unknown statement: " + ctx.getText());
+    }
+
     @Override
     public Reaction visitReaction(AeroScriptParser.ReactionContext ctx) {
-        String eventType;
-        String messageId = null;
+        // Format: ON event -> ID
+        String targetMode = ctx.ID().getText();       // mode som skal aktiveres
+        AeroScriptParser.EventContext ectx = ctx.event();
 
-        if (ctx.event() instanceof AeroScriptParser.ObstacleEventContext) {
-            eventType = "obstacle";
-        } else if (ctx.event() instanceof AeroScriptParser.LowBatteryEventContext) {
-            eventType = "low battery";
-        } else if (ctx.event() instanceof AeroScriptParser.MessageEventContext) {
-            eventType = "message";
-            messageId = ((AeroScriptParser.MessageEventContext) ctx.event()).ID().getText();
-        } else {
-            throw new RuntimeException("Unknown event type in reaction");
+        // Hent ut event-type
+        if (ectx.OBSTACLE() != null) {
+            return new Reaction("obstacle", null, targetMode);
+        } 
+        else if (ectx.LOW() != null && ectx.BATTERY() != null) {
+            return new Reaction("low battery", null, targetMode);
+        } 
+        else if (ectx.MESSAGE() != null) {
+            String messageId = ectx.ID().getText();
+            return new Reaction("message", messageId, targetMode);
         }
 
-        String targetMode = ctx.ID().getText();
-        return new Reaction(eventType, messageId, targetMode);
+        throw new RuntimeException("Unknown event type: " + ectx.getText());
     }
+
+
 
 
     
