@@ -1,6 +1,6 @@
 package no.uio.aeroscript.ast.stmt;
 
-class Reaction {
+public class Reaction {
     String eventType; // "obstacle", "low battery", "message"
     String messageId; // for message [id]
     String targetMode; // ID etter ->
