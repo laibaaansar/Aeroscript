@@ -1,117 +1,204 @@
-/*package no.uio.aeroscript;
+package no.uio.aeroscript.runtime;
 
-import no.uio.aeroscript.antlr.AeroScriptLexer;
-import no.uio.aeroscript.antlr.AeroScriptParser;
 import no.uio.aeroscript.ast.stmt.Execution;
-import no.uio.aeroscript.runtime.Interpreter;
-//...
-import no.uio.aeroscript.runtime.REPL;
-//...
 import no.uio.aeroscript.type.Memory;
-import no.uio.aeroscript.type.Point;
-import no.uio.aeroscript.ast.stmt.Statement;
-import org.antlr.v4.runtime.CharStreams;
-import org.antlr.v4.runtime.CommonTokenStream;
-import org.antlr.v4.runtime.misc.ParseCancellationException;
-//...
-import org.jline.reader.LineReader;
-import org.jline.reader.LineReaderBuilder;
-//...
 
-import java.nio.file.Files;
-import java.nio.file.Paths;
-import java.util.ArrayList;
+import java.time.Duration;
+import java.time.LocalTime;
 import java.util.HashMap;
-import java.util.Stack;
+import java.util.Map;
+import java.util.Objects;
+import java.util.function.Function;
 
-public class Main {
-    public static void main(String[] args) {
-        System.setProperty("org.jline.terminal.dumb", "true");
-        HashMap<Memory, Object> heap = new HashMap<>();
-        Stack<Statement> stack = new Stack<>();
-        float batteryLevel;
-        Point initialPosition;
+// Enkel kommandokapsling for REPL
+class Command {
+    private final String name;
+    private final REPL repl;
+    private final Function<String, Boolean> command;
+    private final String help;
+    private final boolean requiresParameter;
+    private final String parameterHelp;
 
-        if (args.length < 1) {
-            System.err.println("Usage: java -jar aeroscript.jar <path to file> [-b <battery level>] [-p <x> <y>]");
-            System.exit(1);
-        }
-        String path = args[0];
-        // check if the user used the option -b to set the battery level
-        if (args.length > 1 && args[1].equals("-b")) {
-            batteryLevel = Float.parseFloat(args[2]);
-        } else if (args.length > 3 && args[4].equals("-b")) {
-            batteryLevel = Float.parseFloat(args[5]);
-        } else {
-            batteryLevel = 100.0f;
-        }
-
-        // check if the user used the option -p to set the initial position
-        if (args.length > 1 && args[1].equals("-p")) {
-            initialPosition = new Point(Float.parseFloat(args[2]), Float.parseFloat(args[3]));
-        } else if (args.length > 3 && args[3].equals("-p")) {
-            initialPosition = new Point(Float.parseFloat(args[4]), Float.parseFloat(args[5]));
-        } else {
-            initialPosition = new Point(0.0f, 0.0f);
-        }
-
-        float initialX = initialPosition.getX();
-        float initialY = initialPosition.getY();
-        float initialZ = 0.0f;
-
-        HashMap<Memory, HashMap<String, Object>> variables = new HashMap<>();
-        variables.put(Memory.VARIABLES, new HashMap<>());
-        HashMap<String, Object> vars = variables.get(Memory.VARIABLES);
-
-        vars.put("initial position", initialPosition);
-        vars.put("current position", initialPosition);
-        vars.put("battery level", batteryLevel);
-        vars.put("initial battery level", batteryLevel);
-        vars.put("distance travelled", 0.0f);
-        vars.put("altitude", 0.0f);
-
-        heap.put(Memory.VARIABLES, vars);
-        try {
-            String content = new String(Files.readAllBytes(Paths.get(path)));
-            try {
-                // Read all bytes of the file for parsing using the interpreter.
-                AeroScriptLexer lexer = new AeroScriptLexer(CharStreams.fromString(content));
-                CommonTokenStream tokens = new CommonTokenStream(lexer);
-                AeroScriptParser parser = new AeroScriptParser(tokens);
-                AeroScriptParser.ProgramContext programContext = parser.program();
-
-                Interpreter interpreter = new Interpreter(heap, stack);
-                // Continue implementation for the interpreter
-
-
-//...
-                REPL repl = new REPL(heap, interpreter.getListeners(), interpreter.getFirstExecution());
-                System.out.println("Welcome to the AeroScript REPL!");
-                while(!repl.isTerminating()) {
-                    System.setProperty("org.jline.terminal", "jline.UnsupportedTerminal");
-                    LineReader reader = LineReaderBuilder.builder().build();
-                    String next;
-                    String left;
-                    String[] splits;
-                    do {
-                        next = reader.readLine("MO> ");
-                        if (next == null) {
-                            break;
-                        }
-                        splits = next.trim().split(" ", 2);
-                        left = splits.length == 1 ? "" : splits[1].trim();
-                    } while (!repl.command(splits[0], left));
-                }
-//...
-
-                // Print the initial position, initial battery capacity, final position, final battery level and distance travelled here
-
-                System.out.println("Execution complete!");
-            } catch (ParseCancellationException e) {
-                System.err.println("Parser error: " + e.getMessage());
-            }
-        }  catch (/*IOException eException e) {
-            System.err.println("Error reading file: " + e.getMessage());
-        }
+    public Command(String name, REPL repl, Function<String, Boolean> command,
+                   String help, boolean requiresParameter, String parameterHelp) {
+        this.name = name;
+        this.repl = repl;
+        this.command = command;
+        this.help = help;
+        this.requiresParameter = requiresParameter;
+        this.parameterHelp = parameterHelp;
     }
-}*/
+
+    public String getName() { return name; }
+    public String getHelp() { return help; }
+    public boolean isRequiresParameter() { return requiresParameter; }
+    public String getParameterHelp() { return parameterHelp; }
+
+    public boolean execute(String param) {
+        if (requiresParameter && Objects.equals(param, "")) {
+            System.out.println(name + " requires a parameter: " + parameterHelp);
+            return false;
+        }
+        return command.apply(param);
+    }
+}
+
+public class REPL {
+    private final HashMap<Memory, Object> heap;
+    private final HashMap<String, Command> commands = new HashMap<>();
+    private final Map<String, Runnable> listeners;
+    private final Execution initialExecution; // ikke brukt direkte til trigging; beholdes for evt. visning/debug
+    private boolean terminating = false;
+
+    public REPL(HashMap<Memory, Object> heap, Map<String, Runnable> listeners, Execution initialExecution) {
+        this.heap = heap;
+        this.listeners = listeners;
+        this.initialExecution = initialExecution;
+        initCommands();
+    }
+
+    public boolean isTerminating() {
+        return terminating;
+    }
+
+    private void printRepl(String str) {
+        System.out.println("MO-out> " + str);
+    }
+
+    /**
+     * Kjør én REPL-kommando.
+     * @param str   selve kommandonavnet (f.eks. "message", "obstacle", "exit")
+     * @param param parameter etter kommandoen (f.eks. "launch" for "message launch")
+     */
+    public boolean command(String str, String param) {
+        LocalTime start = LocalTime.now();
+        boolean result;
+
+        if (str.equals("help")) {
+            for (Command cmd : commands.values()) {
+                System.out.printf("%11s - %s%n", cmd.getName(), cmd.getHelp());
+                if (!Objects.equals(cmd.getParameterHelp(), "")) {
+                    System.out.printf("%14s%s%n", "", cmd.getParameterHelp());
+                }
+            }
+            result = false;
+        } else {
+            Command cmd = commands.get(str);
+            if (cmd == null) {
+                printRepl("Unknown command: " + str + ". Type \"help\" to get a list of available commands");
+                result = false;
+            } else {
+                try {
+                    cmd.execute(param == null ? "" : param);
+                    result = true;
+                } catch (Exception e) {
+                    printRepl("Command " + str + " " + param + " caused an exception. Internal state may be inconsistent");
+                    result = false;
+                }
+            }
+        }
+
+        float time = Duration.between(start, LocalTime.now()).toMillis() / 1000f;
+        printRepl("Command executed in " + time + " seconds");
+        return result;
+    }
+
+    private void initCommands() {
+        // help
+        commands.put("help", new Command(
+                "help", this,
+                (param) -> false,
+                "Show available commands", false, ""
+        ));
+
+        // events: vis alt som finnes i listeners (nyttig for debugging)
+        commands.put("events", new Command(
+                "events", this,
+                (param) -> {
+                    if (listeners.isEmpty()) {
+                        printRepl("No registered events.");
+                    } else {
+                        printRepl("Registered events:");
+                        for (String k : listeners.keySet()) System.out.println("  " + k);
+                    }
+                    return true;
+                },
+                "List registered events (from reactions)", false, ""
+        ));
+
+        // message <id>  — støtter både keys "message:<id>" og bare "<id>"
+        commands.put("message", new Command(
+                "message", this,
+                (param) -> {
+                    String key = resolveMessageKey(param);
+                    Runnable listener = key == null ? null : listeners.get(key);
+                    if (listener != null) {
+                        listener.run();
+                    } else {
+                        printRepl("No listener for message: " + param);
+                    }
+                    return true;
+                },
+                "Trigger a 'message [id]' reaction", true, "Usage: message <id>"
+        ));
+
+        // obstacle — prøver nøkkel "obstacle"
+        commands.put("obstacle", new Command(
+                "obstacle", this,
+                (param) -> {
+                    Runnable r = listeners.get("obstacle");
+                    if (r != null) r.run();
+                    else printRepl("No listener for 'obstacle'");
+                    return true;
+                },
+                "Trigger an 'on obstacle' reaction", false, ""
+        ));
+
+        // lowbattery — prøver nøkkel "lowbattery"
+        commands.put("lowbattery", new Command(
+                "lowbattery", this,
+                (param) -> {
+                    Runnable r = listeners.get("lowbattery");
+                    if (r != null) r.run();
+                    else printRepl("No listener for 'lowbattery'");
+                    return true;
+                },
+                "Trigger an 'on low battery' reaction", false, ""
+        ));
+
+        // info — print hele heapen
+        commands.put("info", new Command(
+                "info", this,
+                (param) -> {
+                    printRepl("Heap: " + heap);
+                    if (initialExecution != null) {
+                        printRepl("Initial execution: " + initialExecution.getId());
+                    }
+                    return true;
+                },
+                "Print heap info (position/altitude/battery/distance)", false, ""
+        ));
+
+        // exit — avslutt REPL
+        commands.put("exit", new Command(
+                "exit", this,
+                (param) -> { terminate(); return true; },
+                "Exit the REPL", false, ""
+        ));
+    }
+
+    /** Finn nøkkel i listeners for en message-id. Støtter både "message:<id>" og "<id>". */
+    private String resolveMessageKey(String id) {
+        if (id == null || id.isEmpty()) return null;
+        if (listeners.containsKey(id)) return id;
+        String prefixed = "message:" + id;
+        if (listeners.containsKey(prefixed)) return prefixed;
+        return null;
+        // Merk: hvis du konsekvent registrerer som "message:<id>", vil denne fortsatt fungere.
+    }
+
+    public void terminate() {
+        System.out.println("Terminating the REPL");
+        this.terminating = true;
+    }
+}
