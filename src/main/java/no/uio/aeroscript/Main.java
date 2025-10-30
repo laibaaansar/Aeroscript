@@ -86,6 +86,7 @@ public class Main {
                 List<Execution> executions = interpreter.visitProgram(programContext); 
                 if (!executions.isEmpty()) { interpreter.setFirstExecution(executions.get(0)); } 
                 interpreter.registerAllReactions();
+                
 
 
 //...
