@@ -42,16 +42,7 @@ public class Execution {
     // Hvis funnet: kall interpreter.executeMode(targetId)
 }
 
-    public void receiveLowBattery() {
-        // Finn Reaction med event == "low battery"
-        // Hvis funnet: kall interpreter.executeMode(targetId)
-    }
-
-    public void receiveObstacle() {
-        // Finn Reaction med event == "obstacle"
-        // Hvis funnet: kall interpreter.executeMode(targetId)
-    }
-
+   
 
 
     
