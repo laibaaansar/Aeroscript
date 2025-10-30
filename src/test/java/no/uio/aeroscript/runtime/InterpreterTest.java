@@ -182,7 +182,6 @@ class InterpreterTest {
     }
         // ------------------------------------------------------------
     // Test: registerAllReactions + trigger events
-    // Kommentar: "ensure events are registered and triggered correctly"
     // ------------------------------------------------------------
     @Test
     void registerAndTriggerEvents() {
@@ -213,5 +212,40 @@ class InterpreterTest {
         assertDoesNotThrow(() -> interpreter.triggerImmediateEvent("lowbattery"));
         assertDoesNotThrow(() -> interpreter.triggerImmediateEvent("obstacle"));
     }
+        // ------------------------------------------------------------
+    // Test: visitReaction
+    // ------------------------------------------------------------
+ @Test
+void visitReaction() {
+    initInterpreter();
+    Interpreter interpreter = new Interpreter(this.heap, this.stack);
+
+    // --- OBSTACLE ---
+    var reaction1 = interpreter.visitReaction(new AeroScriptParser(
+        new CommonTokenStream(new AeroScriptLexer(CharStreams.fromString("on obstacle -> next")))
+    ).reaction());
+    assertEquals("obstacle", reaction1.getEventType());
+    assertEquals("next", reaction1.getTargetMode());
+    assertNull(reaction1.getMessageId());
+
+    // --- LOW BATTERY ---
+    var reaction2 = interpreter.visitReaction(new AeroScriptParser(
+        new CommonTokenStream(new AeroScriptLexer(CharStreams.fromString("on low battery -> land")))
+    ).reaction());
+    assertEquals("low battery", reaction2.getEventType());
+    assertEquals("land", reaction2.getTargetMode());
+    assertNull(reaction2.getMessageId());
+
+    // --- MESSAGE ---
+    var reaction3 = interpreter.visitReaction(new AeroScriptParser(
+        new CommonTokenStream(new AeroScriptLexer(CharStreams.fromString("on message [m] -> respond")))
+    ).reaction());
+    assertEquals("message", reaction3.getEventType());
+    assertEquals("respond", reaction3.getTargetMode());
+    assertEquals("m", reaction3.getMessageId());
+}
+
+
+
 
 }
