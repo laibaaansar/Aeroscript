@@ -53,6 +53,10 @@ public class Execution {
     }
 
 
+    public void execute() {
+        System.out.println("Executing command: " + this.toString());
+    }
+
 
     
 }
