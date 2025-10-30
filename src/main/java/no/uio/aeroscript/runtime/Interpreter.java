@@ -21,7 +21,7 @@ public class Interpreter extends AeroScriptBaseVisitor<Object> {
     private HashMap<Memory, Object> heap;
     private Stack<Statement> stack;
     /** modeName -> statements (body) */
-    private HashMap<String, ArrayList<Statement>> methodTable = new HashMap<>();
+    HashMap<String, ArrayList<Statement>> methodTable = new HashMap<>();
 
     // ---------- Oblig 3: events/reactions ----------
     private Execution firstExecution = null;
