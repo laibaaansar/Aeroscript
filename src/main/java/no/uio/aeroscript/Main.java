@@ -22,6 +22,7 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Stack;
 
 public class Main {
@@ -82,6 +83,9 @@ public class Main {
 
                 Interpreter interpreter = new Interpreter(heap, stack);
                 // Continue implementation for the interpreter
+                List<Execution> executions = interpreter.visitProgram(programContext); 
+                if (!executions.isEmpty()) { interpreter.setFirstExecution(executions.get(0)); } 
+                interpreter.registerAllReactions();
 
 
 //...
