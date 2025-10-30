@@ -236,9 +236,10 @@ public class Interpreter extends AeroScriptBaseVisitor<Object> {
             return new Reaction("low battery", null, targetMode);
         } 
         else if (ectx.MESSAGE() != null) {
-            String messageId = ectx.ID().getText();
+            String messageId = ectx.ID().getText(); // mellom [ ]
             return new Reaction("message", messageId, targetMode);
-        }
+}
+
 
         throw new RuntimeException("Unknown event type: " + ectx.getText());
     }
