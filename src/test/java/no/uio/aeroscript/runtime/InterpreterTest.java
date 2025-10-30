@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Test;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Stack;
@@ -179,4 +180,38 @@ class InterpreterTest {
         assertEquals(6.0f, mul.evaluate());
         assertEquals(-1.0f, neg.evaluate());
     }
+        // ------------------------------------------------------------
+    // Test: registerAllReactions + trigger events
+    // Kommentar: "ensure events are registered and triggered correctly"
+    // ------------------------------------------------------------
+    @Test
+    void registerAndTriggerEvents() {
+        initInterpreter();
+        Interpreter interpreter = new Interpreter(this.heap, this.stack);
+
+        // Lag en Reaction-liste for en modus (slik visitProgram ville gjort)
+        var reactions = new ArrayList<Statement>();
+        reactions.add(new no.uio.aeroscript.ast.stmt.Reaction("message", "42", "msgMode"));
+        reactions.add(new no.uio.aeroscript.ast.stmt.Reaction("low battery", null, "lowMode"));
+        reactions.add(new no.uio.aeroscript.ast.stmt.Reaction("obstacle", null, "avoidMode"));
+
+        // Legg dette inn i methodTable som om det var tolket fra programmet
+        
+        interpreter.methodTable.put("start", reactions);
+
+        // Registrer alle events
+        interpreter.registerAllReactions();
+
+        // Sjekk at listeners faktisk ble opprettet
+        var listeners = interpreter.getListeners();
+        assertTrue(listeners.containsKey("message:42"), "message:42 listener mangler");
+        assertTrue(listeners.containsKey("lowbattery"), "lowbattery listener mangler");
+        assertTrue(listeners.containsKey("obstacle"), "obstacle listener mangler");
+
+        // Nå trigger vi hendelsene – skal ikke kaste exceptions
+        assertDoesNotThrow(() -> interpreter.triggerMessageEvent("42"));
+        assertDoesNotThrow(() -> interpreter.triggerImmediateEvent("lowbattery"));
+        assertDoesNotThrow(() -> interpreter.triggerImmediateEvent("obstacle"));
+    }
+
 }
