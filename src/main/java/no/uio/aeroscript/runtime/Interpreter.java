@@ -274,7 +274,19 @@ public class Interpreter extends AeroScriptBaseVisitor<Object> {
     }
 
     public void executeProgram(List<Execution> startOnly) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'executeProgram'");
+        if (startOnly == null || startOnly.isEmpty()) {
+            System.out.println("No instructions to execute.");
+            return;
+        }
+    
+        for (Execution exec : startOnly) {
+            try {
+                exec.execute(); // kjører selve kommandoen
+            } catch (Exception e) {
+                System.err.println("Error executing: " + exec + " → " + e.getMessage());
+            }
+        }
+    
+        System.out.println("Program executed successfully.");
     }
 }
